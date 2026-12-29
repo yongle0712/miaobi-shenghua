@@ -4,7 +4,7 @@
   "version": "1.3.0",
   "description": "妙笔生花 · AI 短剧/AI漫剧全链创作 Agent 桌面版（即梦上游 + TapNow 分镜包）",
   "author": "滑板大叔（lincer&麟柯）",
-  "license": "UNLICENSED",
+  "license": "CC0-1.0",
   "private": true,
   "main": "main.js",
   "scripts": {

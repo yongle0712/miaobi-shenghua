@@ -161,4 +161,4 @@ miaobi-shenghua/
 - Electron 45.8.2（MIT）；渲染层为原生 HTML / CSS / JS，零框架
 - 中文毛笔行书字体：**Zhi Mang Xing（志莽行书）**，SIL Open Font License 1.1（见 `docs/fonts/OFL-ZhiMangXing.txt`）
 - 本地引擎 `jimeng-engine.js` 镜像了 `jimeng-shortdrama-studio` 的 `validate_package.py` 校验规则
-- 作者：**滑板大叔（lincer&麟柯）** ｜ 代码与文档保留所有权利（如需开源许可可自行添加 LICENSE 文件）
+- 作者：**滑板大叔（lincer&麟柯）** ｜ 代码与文档采用 **CC0 1.0 Universal**（见仓库 LICENSE）

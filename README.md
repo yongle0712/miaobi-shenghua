@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/version-v1.3.0-6ee7ff?style=flat-square" />
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-8aa0b8?style=flat-square" />
   <img src="https://img.shields.io/badge/Electron-45.8.2-9fe8ff?style=flat-square" />
-  <img src="https://img.shields.io/badge/license-保留所有权利-8aa0b8?style=flat-square" />
+  <img src="https://img.shields.io/badge/license-CC0--1.0-8aa0b8?style=flat-square" />
 </p>
 
 > 作者：**滑板大叔（lincer&麟柯）**
@@ -106,7 +106,7 @@ npm run pack:win     # Windows → 安装版 + 便携版（建议在 Windows 上
 
 ## 📜 许可与致谢
 
-- 代码与文档 © 2026 **滑板大叔（lincer&麟柯）**，保留所有权利
+- 代码与文档 © 2026 **滑板大叔（lincer&麟柯）**，采用 **CC0 1.0 Universal**（公共领域贡献，见 [LICENSE](LICENSE)）
 - 行书字体：[**Zhi Mang Xing（志莽行书）**](https://github.com/googlefonts/zhimangxing)，SIL Open Font License 1.1
 - 桌面封装：[Electron](https://www.electronjs.org/)（MIT）
 - 校验规则镜像自 `jimeng-shortdrama-studio` 的 `validate_package.py`
