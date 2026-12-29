@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "name": "jimeng-shortdrama-studio",
+  "title": "即梦短剧工作室 · 剧本→资产→分镜工作流",
+  "version": "1.1.0",
+  "description": "确定性阶段状态机：立项 Brief → 故事设定 → 分集大纲 → 剧本正文 → 资产定版 → 15s/30s 规划锁定 → 分镜与逐镜提示词 → 三轮QA。人工确认门由本地 workflow_ctl.py 管理；不登录、不操作即梦网页、不消耗积分。",
+  "default_mode": "full",
+  "modes": {
+    "full": ["brief", "story_bible", "outline", "script", "assets", "planning_gate", "storyboard", "qa"],
+    "script": ["brief", "story_bible", "outline", "script", "qa"],
+    "assets": ["brief", "assets", "qa"],
+    "storyboard": ["brief", "planning_gate", "storyboard", "qa"],
+    "review": ["review"]
+  },
+  "nodes": {
+    "brief": {
+      "kind": "produce",
+      "title": "S0 立项 Brief",
+      "prompt": "prompts/01_brief.md",
+      "outputs": ["00_brief.md"],
+      "template_copies": [["templates/00_brief.md", "00_brief.md"]],
+      "gate_after": null,
+      "next": "story_bible"
+    },
+    "story_bible": {
+      "kind": "produce",
+      "title": "G1 故事设定",
+      "prompt": "prompts/02_story_bible.md",
+      "outputs": ["01_story_bible.md"],
+      "template_copies": [["templates/01_story_bible.md", "01_story_bible.md"]],
+      "gate_after": "G1",
+      "next": "outline"
+    },
+    "outline": {
+      "kind": "produce",
+      "title": "G2 分集大纲",
+      "prompt": "prompts/03_outline.md",
+      "outputs": ["02_episode_outline.md"],
+      "template_copies": [["templates/02_episode_outline.md", "02_episode_outline.md"]],
+      "gate_after": "G2",
+      "next": "script"
+    },
+    "script": {
+      "kind": "produce",
+      "title": "G3 剧本正文",
+      "prompt": "prompts/04_script.md",
+      "outputs": ["03_scripts/EP*_script.md"],
+      "template_copies": [["templates/EP01_script.md", "03_scripts/EP01_script.md"]],
+      "gate_after": "G3",
+      "next": "assets"
+    },
+    "assets": {
+      "kind": "produce",
+      "title": "G4 全剧资产定版",
+      "prompt": "prompts/05_assets.md",
+      "outputs": ["04_assets/characters.md", "04_assets/scenes_props.md", "04_assets/asset_prompts.md"],
+      "template_copies": [
+        ["templates/characters.md", "04_assets/characters.md"],
+        ["templates/scenes_props.md", "04_assets/scenes_props.md"],
+        ["templates/asset_prompts.md", "04_assets/asset_prompts.md"]
+      ],
+      "gate_after": "G4",
+      "next": "planning_gate"
+    },
+    "planning_gate": {
+      "kind": "decision",
+      "title": "G5 锁定规划方式（15s / 30s）",
+      "prompt": "prompts/06_planning_gate.md",
+      "choices": [15, 30],
+      "gate": "G5",
+      "writes_brief": true,
+      "next": "storyboard"
+    },
+    "storyboard": {
+      "kind": "produce",
+      "title": "G5B 分镜与逐镜提示词",
+      "prompt": "prompts/07_storyboard.md",
+      "outputs": [
+        "05_storyboards/EP*_storyboard.md",
+        "05_storyboards/EP*_prompts.md",
+        "05_storyboards/EP*_previz.md"
+      ],
+      "template_copies": [
+        ["templates/EP01_storyboard.md", "05_storyboards/EP01_storyboard.md"],
+        ["templates/EP01_prompts.md", "05_storyboards/EP01_prompts.md"],
+        ["templates/EP01_previz.md", "05_storyboards/EP01_previz.md"]
+      ],
+      "gate_after": "G5B",
+      "next": "qa"
+    },
+    "qa": {
+      "kind": "produce",
+      "title": "G6 三轮质检与放行",
+      "prompt": "prompts/08_qa.md",
+      "outputs": ["06_qa/qa_report.md"],
+      "template_copies": [["templates/qa_report.md", "06_qa/qa_report.md"]],
+      "gate_after": "G6",
+      "next": null
+    },
+    "review": {
+      "kind": "produce",
+      "title": "R1 独立审阅报告",
+      "prompt": "prompts/09_review.md",
+      "outputs": ["06_qa/qa_report.md"],
+      "template_copies": [["templates/qa_report.md", "06_qa/qa_report.md"]],
+      "gate_after": "G6",
+      "next": null
+    }
+  },
+  "gates": {
+    "G1": {"title": "确认故事设定", "after": "story_bible", "reject_to": "story_bible"},
+    "G2": {"title": "确认分集大纲", "after": "outline", "reject_to": "outline"},
+    "G3": {"title": "确认剧本正文", "after": "script", "reject_to": "script"},
+    "G4": {"title": "确认全剧资产锚点", "after": "assets", "reject_to": "assets"},
+    "G5": {"title": "选择并确认 15s 或 30s 规划方式", "kind": "planning", "after": "planning_gate", "reject_to": "planning_gate"},
+    "G5B": {"title": "确认分镜表、逐镜提示词与预演建议", "after": "storyboard", "reject_to": "storyboard"},
+    "G6": {"title": "最终验收/放行", "after": ["qa", "review"], "reject_to": ["qa", "review"]}
+  },
+  "invariants": [
+    "本工作流是创作/审核助手，不登录、不操作即梦页面、不上传、不生成视频、不发布。",
+    "模型、价格、积分、免费额度、模板/目录等动态值不得写死；涉及即梦页面时以用户提交前看到的值/报价为准。",
+    "15s/30s 只能在 planning_gate 由用户选择；选定后写入 00_brief.md，页面实际选定后不可改。",
+    "进入 storyboard 前 planning_status 必须为已确认；否则只能按草案交付并明确标记。",
+    "所有阶段产物默认保留用户原稿；修改/重构须标理由。",
+    "A=访客实测，B=页面文案，C=待登录验证，D=本技能建议；对外不得把B/C/D写成官方保证或已完成。",
+    "每个生产节点的输出必须无占位符并满足对应 references 与 templates；validate_package.py 只做结构/基本一致性校验，不等于创作通过。"
+  ]
+}

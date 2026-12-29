@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="妙笔生花 · AI 短剧/AI漫剧创作 Agent 平台：即梦上游 + TapNow 下游 + 通用导演分镜" />
+  <title>妙笔生花 · AI 短剧创作 Agent</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true"><img src="brand/logo-mark.png" alt="妙笔生花" /></div>
+        <div>
+          <div class="brand-name brush">妙笔生花</div>
+          <div class="brand-sub">AI 短剧创作 Agent</div>
+        </div>
+      </div>
+
+      <nav class="steps" aria-label="工作流步骤">
+        <button class="nav-item active" data-view="upload">
+          <span class="step-num">00</span>
+          <span class="step-text"><b>上传剧本</b><small>DOCX / TXT / MD · 自动识别书名</small></span>
+        </button>
+        <button class="nav-item" data-view="agent">
+          <span class="step-num">AI</span>
+          <span class="step-text"><b>Agent 控制台</b><small>任务路由 · 指令生成 · 模型问答</small></span>
+        </button>
+        <button class="nav-item" data-view="brief">
+          <span class="step-num">01</span>
+          <span class="step-text"><b>项目立项</b><small>两步模型向导 · 路线 · 参数</small></span>
+        </button>
+        <button class="nav-item" data-view="upstream">
+          <span class="step-num">02</span>
+          <span class="step-text"><b>即梦上游</b><small>故事→剧本→资产→初版分镜</small></span>
+        </button>
+        <button class="nav-item" data-view="analysis">
+          <span class="step-num">03</span>
+          <span class="step-text"><b>导演分析</b><small>剧本理解 · 节奏判断</small></span>
+        </button>
+        <button class="nav-item" data-view="scenes">
+          <span class="step-num">04</span>
+          <span class="step-text"><b>场景文字卡</b><small>文字锚点 · 定稿即可拆镜</small></span>
+        </button>
+        <button class="nav-item" data-view="packet">
+          <span class="step-num">05</span>
+          <span class="step-text"><b>场景分镜包</b><small>8 件套 · 图片/视频提示词</small></span>
+        </button>
+        <button class="nav-item" data-view="export">
+          <span class="step-num">06</span>
+          <span class="step-text"><b>终检导出</b><small>完整项目 · Markdown / JSON</small></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <div class="note-title">PIPELINE RULE · 当前规则</div>
+        <p>场景文字卡定稿即触发分镜包。空镜图、角色图、道具图可选后补。</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>作者署名</span>
+        <b>滑板大叔（lincer&amp;麟柯）</b>
+        <span class="side-ver">v1.3.0</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="eyebrow">妙笔生花 · AI CREATIVE AGENT PLATFORM</div>
+          <h1 id="projectTitle">等待上传剧本</h1>
+        </div>
+        <div class="topbar-meta">
+          <div class="model-pills" id="modelPills"></div>
+          <div class="topbar-actions">
+            <button class="icon-btn" id="btnSaveTip" title="所有改动自动保存到浏览器本地">自动保存</button>
+            <button class="icon-btn home-btn" id="btnHome" type="button">首页</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== 00 UPLOAD ==================== -->
+      <section class="view active" id="view-upload">
+        <div class="hero-banner" id="heroBanner">
+          <div class="hero-grid" aria-hidden="true"></div>
+          <div class="hero-glow g1" aria-hidden="true"></div>
+          <div class="hero-glow g2" aria-hidden="true"></div>
+          <div class="hero-inner">
+            <div class="hero-left">
+              <div class="hero-kicker">
+                <img class="hero-mark" src="brand/logo-mark.png" alt="妙笔生花 Logo" />
+                <span class="hero-name brush">妙笔生花</span>
+                <span class="hero-name-en">MIAOBI SHENGHUA · AI AGENT</span>
+              </div>
+              <h1 class="hero-title">Ai创造灵动世界</h1>
+              <p class="hero-sub">短剧 · AI 漫剧 全链创作 Agent —— 从一部小说，到分镜成片</p>
+              <div class="hero-chips"><span>即梦上游</span><span>资产定版</span><span>导演分镜</span><span>TapNow 场景包</span></div>
+              <div class="hero-actions"><button class="btn primary" id="btnHeroUpload" type="button">上传剧本，开始创作 →</button></div>
+            </div>
+            <div class="hero-right" aria-hidden="true">
+              <img class="hero-art" src="brand/logo-brush.png" alt="妙笔生花" />
+            </div>
+          </div>
+        </div>
+
+        <div class="view-head">
+          <div class="kicker">START · UPLOAD SCRIPT</div>
+          <h2>上传剧本，开始一个项目</h2>
+          <p>拖入 <code>.docx</code> / <code>.txt</code> / <code>.md</code> 剧本文件，系统会提取正文并自动用文件名作为书名。哪部书上传上来，工作台就显示哪部书的名字。</p>
+        </div>
+
+        <div class="upload-grid">
+          <div class="card upload-card">
+            <div class="upload-zone" id="uploadZone">
+              <div class="upload-icon" aria-hidden="true">⇧</div>
+              <div class="upload-title">拖拽剧本文件到这里</div>
+              <div class="upload-sub">支持 DOCX / TXT / MD。DOCX 会直接提取正文；上传后自动识别书名与章节数。</div>
+              <input type="file" id="scriptFileInput" accept=".docx,.txt,.md,.markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" hidden />
+              <button class="btn primary" id="btnUploadScript" type="button">选择剧本文件</button>
+            </div>
+
+            <div class="upload-status" id="uploadStatus" aria-live="polite">等待上传剧本文件…</div>
+
+            <div class="upload-divider"><span>或直接粘贴文本 / 大纲</span></div>
+
+            <label class="field"><span>书名 / 项目名（可留空，自动从文件名或首行识别）</span>
+              <input id="uploadProjectName" type="text" placeholder="例如：狂妃靠近，王爷在颤抖" />
+            </label>
+            <label class="field"><span>粘贴剧本正文 / 故事大纲</span>
+              <textarea class="editor" id="uploadPasteText" rows="6" placeholder="把剧本、小说片段或大纲粘贴到这里，然后点击“用这段文本创建项目”。"></textarea>
+            </label>
+            <div class="card-actions left">
+              <button class="btn primary" id="btnCreateFromPaste" type="button">用这段文本创建项目</button>
+              <button class="btn ghost" id="btnLoadDemoFromUpload" type="button">载入演示项目《狂妃》</button>
+            </div>
+          </div>
+
+          <aside class="card upload-side">
+            <div class="card-title">上传后的自动处理</div>
+            <ol class="upload-steps">
+              <li>读取正文 → 填入导演分析剧本区</li>
+              <li>文件名 → 自动填项目名 / 书名</li>
+              <li>识别章节数 → 显示在解析状态</li>
+              <li>清空旧项目数据 → 进入项目立项</li>
+            </ol>
+            <div class="upload-result" id="uploadResult" hidden></div>
+            <p class="fineprint">示例项目不会自动载入；只有点击“载入演示项目”才会出现固定书名。</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== AI AGENT ==================== -->
+      <section class="view" id="view-agent">
+        <div class="view-head">
+          <div class="kicker">AI DIRECTOR AGENT · 总控</div>
+          <h2>今天要做什么？我来路由。</h2>
+          <p>直接说任务。本地路由会判断平台、阶段、要加载的子技能，并生成可复制给任意模型的任务指令。配置 OpenAI 兼容接口后也可让模型直接回答。</p>
+        </div>
+
+        <div class="agent-layout">
+          <section class="card agent-main">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Agent Console</div>
+                <div class="muted" id="agentStatusLine">本地路由模式 · 可复制任务指令给任意模型</div>
+              </div>
+              <button class="btn mini" id="btnClearAgent" type="button">清空对话</button>
+            </div>
+            <div class="agent-chat" id="agentChat"></div>
+            <div class="agent-quick" id="agentQuick">
+              <button class="quick-chip" type="button" data-agent-text="从零开始做一部短剧，先即梦上游，再转 TapNow 风格分镜包。">从零做短剧</button>
+              <button class="quick-chip" type="button" data-agent-text="只做即梦短剧：故事→大纲→剧本→资产→15s初版分镜。">即梦全链</button>
+              <button class="quick-chip" type="button" data-agent-text="只做 TapNow 场景分镜包：从场景文字卡出 8 件套。">只做 TapNow 场景包</button>
+              <button class="quick-chip" type="button" data-agent-text="做剧本医生：先审结构、钩子、动机、台词，给我问题清单和最小改法，先别改原文。">剧本医生</button>
+              <button class="quick-chip" type="button" data-agent-text="只做资产：提取角色、场景、道具资产卡和生图提示词。">只做资产</button>
+              <button class="quick-chip" type="button" data-agent-text="只做初版分镜：先确认 15s/30s，再拆场景、镜号、提示词和预演建议。">只做初版分镜</button>
+              <button class="quick-chip" type="button" data-agent-text="审核当前项目：跑校验、查逐镜参考、状态连续、模型门和遗漏，给我 bug 清单。">审核当前项目</button>
+            </div>
+            <div class="agent-composer">
+              <textarea id="agentInput" rows="3" placeholder="例如：把这本书做成即梦上游，再转 TapNow 风格包；或者：帮我审一下当前分镜，找 bug。"></textarea>
+              <div class="agent-composer-actions">
+                <span class="muted">Enter 发送 · Shift+Enter 换行</span>
+                <button class="btn primary" id="btnAgentSend" type="button">发送给 Director OS</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="agent-side">
+            <div class="card">
+              <div class="card-title">实时路由</div>
+              <div id="agentRouteCard" class="agent-route-card">尚未选择任务。可以点左侧快捷指令，或在下方输入你的需求。</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">AI 接口（可选）</div>
+              <p class="fineprint">不填也能用：本地路由会生成任务指令，复制给任意模型。填 OpenAI 兼容接口后可一键调用，Key 只保存在本机浏览器。</p>
+              <label class="field"><span>API Base URL</span><input id="apiBase" type="text" placeholder="https://api.openai.com/v1" /></label>
+              <label class="field"><span>API Key</span><input id="apiKey" type="password" placeholder="sk-..." /></label>
+              <label class="field"><span>Model</span><input id="apiModel" type="text" placeholder="gpt-4.1 / deepseek-chat / ..." /></label>
+              <label class="check-row"><input id="apiEnabled" type="checkbox" /> 启用 API 回答</label>
+              <div class="card-actions left">
+                <button class="btn" id="btnSaveApi" type="button">保存配置</button>
+                <span class="muted" id="apiStatus">未连接</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">快捷入口</div>
+              <div class="agent-link-list">
+                <button class="btn" type="button" data-open-view="upload">上传 / 新建项目</button>
+                <button class="btn" type="button" data-open-view="brief">项目立项</button>
+                <button class="btn" type="button" data-open-view="upstream">即梦上游</button>
+                <button class="btn" type="button" data-open-view="scenes">场景文字卡</button>
+                <button class="btn" type="button" data-open-view="packet">TapNow 场景包</button>
+                <button class="btn" type="button" data-open-view="export">终检导出</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== 01 BRIEF ==================== -->
+      <section class="view" id="view-brief">
+        <div class="view-head">
+          <div class="kicker">STEP 0 · 立项与全剧参数</div>
+          <h2>先把项目的地基打稳</h2>
+          <p>模型选择分两步走：选完<b>图片层</b>自动跳到<b>视频层</b>，再确认这次的任务路线，填好项目参数后自动进入下一步。选择结果会写入 <code>00_brief.md</code>。</p>
+        </div>
+
+        <div class="model-gate card" id="modelWizard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">STEP 0 模型选择 <span class="required">必选</span></div>
+              <p class="muted">分两次问：先选图片层 → 自动跳到视频层 → 最后确认任务路线。不再并排堆在一起。</p>
+            </div>
+            <div class="gate-seal" id="wzSeal">1 / 3</div>
+          </div>
+
+          <div class="wz-progress" id="wzProgress">
+            <span class="wz-node" data-wz-node="1"><i>1</i>图片层模型</span>
+            <span class="wz-line"></span>
+            <span class="wz-node" data-wz-node="2"><i>2</i>视频层模型</span>
+            <span class="wz-line"></span>
+            <span class="wz-node" data-wz-node="3"><i>3</i>确认任务路线</span>
+          </div>
+
+          <div class="wz-step active" id="wzStep1">
+            <div class="choice-label"><span class="badge">问题 1 / 2</span> 图片层模型（单选）</div>
+            <div class="wz-choices">
+              <button class="wz-choice" type="button" data-image-model="seedream55">
+                <span class="choice-mark">A</span>
+                <span class="choice-body"><b>Seedream 5.5</b><small>分镜图 / 人物 / 场景 · 中文长句 · 2K · 每镜 4 张（复杂 8 张）</small></span>
+                <span class="wz-arrow">选择 →</span>
+              </button>
+              <button class="wz-choice" type="button" data-image-model="chatgpt63">
+                <span class="choice-mark">B</span>
+                <span class="choice-body"><b>ChatGPT 6.3 Astra</b><small>对话式生图 / 改图 / 参考一致性 · 高细节 · 质量最高可用 · 不锁 2K</small></span>
+                <span class="wz-arrow">选择 →</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wz-step" id="wzStep2">
+            <div class="choice-label"><span class="badge">问题 2 / 2</span> 视频层模型（单选）</div>
+            <div class="wz-choices">
+              <button class="wz-choice" type="button" data-video-model="seedance20">
+                <span class="choice-mark">A</span>
+                <span class="choice-body"><b>Seedance 2.0</b><small>图生视频 · 720p 草稿 / 1080p 定稿 · 3–5s · 静音</small></span>
+                <span class="wz-arrow">选择 →</span>
+              </button>
+              <button class="wz-choice" type="button" data-video-model="chatgpt63">
+                <span class="choice-mark">B</span>
+                <span class="choice-body"><b>ChatGPT 6.3 Astra</b><small>对话式视频生成 / 编辑 · 按平台实际能力 · 不假设固定参数</small></span>
+                <span class="wz-arrow">选择 →</span>
+              </button>
+            </div>
+            <div class="wz-back"><button class="btn ghost mini" id="wzBack1" type="button">← 返回修改图片层</button></div>
+          </div>
+
+          <div class="wz-step" id="wzStep3">
+            <div class="wz-summary" id="wzSummary"></div>
+            <div class="choice-label" style="margin-top:16px"><span class="badge">任务</span> 这次做哪条线？</div>
+            <div class="wz-choices">
+              <button class="wz-choice" type="button" data-route="J2T">
+                <span class="choice-mark">J→T</span>
+                <span class="choice-body"><b>即梦上游 → TapNow 分镜包（全链）</b><small>先做故事 / 大纲 / 剧本 / 资产 / 初版分镜，再按 C/L/P ID 转 TapNow</small></span>
+              </button>
+              <button class="wz-choice" type="button" data-route="T">
+                <span class="choice-mark">T</span>
+                <span class="choice-body"><b>只用 TapNow 做分镜包</b><small>已有剧本与资产，直接进导演分析</small></span>
+              </button>
+            </div>
+            <div class="card-actions left">
+              <button class="btn primary" id="wzConfirm" type="button">确认模型与路线 →</button>
+              <button class="btn ghost" id="wzRestart" type="button">重新选择</button>
+            </div>
+            <p class="fineprint" id="wzConfirmedHint" hidden>已确认：填好下方项目参数后，点“确认立项，进入下一步 →”自动跳转。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">项目档案</div>
+            <span class="muted">字段均可修改，自动保存</span>
+          </div>
+          <div class="form-grid" id="briefForm">
+            <label class="field span-2"><span>项目名</span><input id="projectName" type="text" /></label>
+            <label class="field"><span>改编来源</span><input id="source" type="text" /></label>
+            <label class="field"><span>改编范围</span><input id="scope" type="text" /></label>
+            <label class="field"><span>小说类型（自动审阅，可修改）</span>
+              <div class="inline-input">
+                <input id="genre" type="text" placeholder="上传原文后自动识别，也可手填" />
+                <button class="btn mini" id="btnGenreAnalyze" type="button">重新审阅</button>
+              </div>
+            </label>
+            <label class="field"><span>审阅结论</span>
+              <div class="genre-auto" id="genreAutoBox"><span class="muted">上传原文后自动审阅类型</span></div>
+            </label>
+            <div class="field span-2">
+              <span>目标平台（按审阅结果推荐，可多选）</span>
+              <div class="chip-picker" id="platformChips"></div>
+            </div>
+            <div class="field span-2">
+              <span>受众人群（按审阅结果推荐，可多选）</span>
+              <div class="chip-picker" id="audienceChips"></div>
+            </div>
+            <input id="platform" type="hidden" />
+            <label class="field"><span>集数</span><input id="episodes" type="number" min="1" /></label>
+            <label class="field"><span>单集时长（秒）</span><input id="duration" type="number" min="15" /></label>
+            <label class="field"><span>单集镜头预算</span><input id="shotBudget" type="number" min="1" /></label>
+            <label class="field"><span>画幅</span>
+              <select id="aspect">
+                <option value="9:16">9:16 竖屏</option>
+                <option value="16:9">16:9 横屏</option>
+                <option value="2.35:1">2.35:1 电影宽银幕</option>
+                <option value="1:1">1:1 方形</option>
+              </select>
+            </label>
+            <label class="field"><span>分辨率</span>
+              <select id="resolution">
+                <option value="2K 图片 / 720p 视频草稿 / 1080p 视频定稿">2K 图片 / 720p 草稿 / 1080p 定稿</option>
+                <option value="2K 图片 / 1080p 视频">2K 图片 / 1080p 视频</option>
+                <option value="按所选模型能力">按所选模型能力</option>
+              </select>
+            </label>
+            <label class="field"><span>语言</span><input id="language" type="text" /></label>
+            <label class="field span-2"><span>画风</span>
+              <select id="style">
+                <option value="东方古风，半写实3D国漫、电影级游戏角色建模风格">东方古风，半写实3D国漫、电影级游戏角色建模风格（默认）</option>
+                <option value="精致国风，2.5D半厚涂漫剧风格">精致国风，2.5D半厚涂漫剧风格（旧项目覆盖）</option>
+                <option value="写实电影质感，古装短剧">写实电影质感，古装短剧（真人方向）</option>
+                <option value="自定义">自定义（在下方填写）</option>
+              </select>
+            </label>
+            <label class="field span-2"><span>画风覆盖 / 自定义</span><input id="styleOverride" type="text" placeholder="仅当上面选择“自定义”或需要项目级覆盖时填写" /></label>
+            <label class="field span-2"><span>作者署名</span><input id="author" type="text" /></label>
+          </div>
+          <div class="card-actions">
+            <button class="btn primary" id="btnBriefPreview">生成 00_brief.md</button>
+            <button class="btn" id="btnCopyBrief">复制 Markdown</button>
+            <button class="btn" id="btnDownloadBrief">下载 00_brief.md</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">00_brief.md 预览</div></div>
+          <pre class="code-preview" id="briefPreview">点击“生成 00_brief.md”查看。</pre>
+        </div>
+        <div class="card next-card" id="briefNextCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">确认立项</div>
+              <div class="muted">模型、路线、项目参数确认无误后，自动进入下一步。</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary" id="btnBriefNext" type="button">确认立项，进入下一步 →</button>
+            </div>
+          </div>
+          <p class="fineprint">路线 J→T：进入“即梦上游”；路线 T：进入“导演分析”。</p>
+        </div>
+
+      </section>
+
+      <!-- ==================== 02 UPSTREAM ==================== -->
+      <section class="view" id="view-upstream">
+        <div class="view-head">
+          <div class="kicker">JIMENG UPSTREAM · jimeng-shortdrama-studio v1.1.0</div>
+          <h2>即梦上游工作流</h2>
+          <p>按技能的真实工作流走：<b>S0 立项 → G1 故事设定 → G2 分集大纲 → G3 剧本 → G4 资产 → G5 15s/30s 门 → G5B 分镜与提示词 → G6 三轮质检</b>。每一步都可以本地生成草稿、AI 生成、按校验器规则校验，确认后自动进入下一步。</p>
+        </div>
+
+        <div class="jm-layout">
+          <aside class="card jm-rail">
+            <div class="card-title">工作流节点</div>
+            <div id="jmStages" class="jm-stages"></div>
+            <div class="jm-rail-foot">
+              <label class="field"><span>模式</span>
+                <select id="jmMode">
+                  <option value="full">full · 全链</option>
+                  <option value="script">script · 只做剧本</option>
+                  <option value="assets">assets · 只做资产</option>
+                  <option value="storyboard">storyboard · 只做分镜</option>
+                  <option value="review">review · 审核</option>
+                </select>
+              </label>
+              <button class="btn" id="btnJmBuildAll" type="button">一键生成 S0—G4 草稿</button>
+              <button class="btn ghost" id="btnJmReset" type="button">重置上游</button>
+            </div>
+          </aside>
+
+          <section class="jm-main">
+            <div class="card jm-head-card">
+              <div class="card-head">
+                <div>
+                  <div class="kicker" id="jmStageKicker">JIMENG UPSTREAM · S0</div>
+                  <div class="card-title jm-stage-title" id="jmStageTitle">S0 立项 Brief</div>
+                  <p class="muted" id="jmStageDesc"></p>
+                </div>
+                <div class="jm-gate-badge" id="jmGateBadge">进行中</div>
+              </div>
+              <div class="card-actions jm-actions">
+                <button class="btn primary" id="btnJmGenerate" type="button">生成本阶段草稿</button>
+                <button class="btn" id="btnJmAiGenerate" type="button">AI 生成</button>
+                <button class="btn" id="btnJmPrompt" type="button">生成 AI 指令</button>
+                <button class="btn" id="btnJmCopyPrompt" type="button">复制指令</button>
+                <button class="btn" id="btnJmValidate" type="button">校验本阶段</button>
+              </div>
+            </div>
+
+            <div class="card jm-decision" id="jmDecisionCard" hidden>
+              <div class="card-title">G5 · 选择规划方式 <span class="required">选定后不可改</span></div>
+              <p class="muted">15s 更通用、适配全系 Seedance；30s 面向 Seedance 2.5 的长短镜头规划。点选即锁定，并写入 00_brief.md。</p>
+              <div class="wz-choices">
+                <button class="wz-choice" id="jmPick15" type="button" data-planning="15">
+                  <span class="choice-mark">15</span>
+                  <span class="choice-body"><b>15s 上限 / 片段</b><small>更通用、适配全系 Seedance；适合快速试拍与灵活调整。</small></span>
+                </button>
+                <button class="wz-choice" id="jmPick30" type="button" data-planning="30">
+                  <span class="choice-mark">30</span>
+                  <span class="choice-body"><b>30s 上限 / 片段</b><small>面向 Seedance 2.5 的长短镜头规划；高一致性。</small></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card jm-files-card" id="jmFilesCard">
+              <div class="card-head">
+                <div>
+                  <div class="card-title" id="jmFileTitle">00_brief.md</div>
+                  <div class="muted" id="jmFileHint">即梦上游文件</div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn mini" id="btnCopyUpstreamFile" type="button">复制文件</button>
+                  <button class="btn mini" id="btnDownloadUpstreamFile" type="button">下载文件</button>
+                </div>
+              </div>
+              <div id="jmFileTabs" class="packet-tabs"></div>
+              <textarea class="editor packet-editor jm-editor" id="upstreamEditor" placeholder="点“生成本阶段草稿”自动生成，或把 AI 输出贴到这里。"></textarea>
+            </div>
+
+            <div class="card jm-validate-card">
+              <div class="card-head">
+                <div class="card-title">校验结果 <span class="muted" style="font-weight:400">· 镜像 validate_package.py 规则</span></div>
+                <span class="muted" id="jmValidateBadge">未校验</span>
+              </div>
+              <div id="jmValidateResult" class="jm-validate-result"><span class="muted">尚未校验。生成后点“校验本阶段”。</span></div>
+            </div>
+
+            <div class="card jm-next-card" id="jmNextCard">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">确认本阶段完成</div>
+                  <div class="muted" id="jmNextHint"></div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn primary" id="btnJmFinish" type="button">确认完成 → 下一步</button>
+                </div>
+              </div>
+            </div>
+
+            <details class="prompt-details" id="upstreamPromptDetails">
+              <summary>查看 / 复制：本阶段 AI 指令</summary>
+              <pre class="code-preview" id="upstreamPromptPreview">点击“生成 AI 指令”。</pre>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== 03 ANALYSIS ==================== -->
+      <section class="view" id="view-analysis">
+        <div class="view-head">
+          <div class="kicker">STEP 1 · 读全剧本 + 导演分析</div>
+          <h2>先读懂戏，再谈镜头</h2>
+          <p>把剧本片段贴进左边，先让 AI 按导演分析模板输出；再把结果贴回右边保存。也可以用“填入分析模板”自己逐项写。</p>
+        </div>
+
+        <div class="two-col stretch">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">剧本 / 小说片段</div>
+              <button class="btn mini" id="btnLoadScriptSample">载入《狂妃》片段</button>
+            </div>
+            <textarea class="editor tall" id="scriptText" placeholder="粘贴本集/本场剧本、原著片段或故事大纲……"></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">导演分析正文</div>
+              <button class="btn mini" id="btnTemplateAnalysis">填入模板</button>
+            </div>
+            <textarea class="editor tall" id="directorAnalysis" placeholder="输出到这个区域，保存为 01_director_analysis.md 的内容……"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">AI 指令 · 导演分析</div>
+            <div class="card-actions">
+              <button class="btn primary" id="btnAnalysisPrompt">生成分析指令</button>
+              <button class="btn" id="btnCopyAnalysisPrompt">复制指令</button>
+              <button class="btn" id="btnCopyAnalysis">复制分析</button>
+            </div>
+          </div>
+          <pre class="code-preview" id="analysisPromptPreview">点击“生成分析指令”，复制给 ChatGPT / DeepSeek / 其他模型使用。</pre>
+        </div>
+        <div class="card next-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">导演分析完成？</div>
+              <div class="muted">确认后自动进入“场景文字卡”。</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary" id="btnAnalysisNext" type="button">确认导演分析，下一步 → 场景文字卡</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 02 SCENES ==================== -->
+      <section class="view" id="view-scenes">
+        <div class="view-head">
+          <div class="kicker">STEP 2 · 场景文字卡</div>
+          <h2>一张场景文字卡，解锁一场分镜</h2>
+          <p>场景文字卡是分镜的直接触发物。不需要先有场景空镜图；文字卡定稿后，立刻进入场景分镜包。</p>
+        </div>
+
+        <div class="scenes-layout">
+          <aside class="card scene-list-panel">
+            <div class="card-head">
+              <div class="card-title">场景队列</div>
+              <button class="btn mini primary" id="btnAddScene">+ 新增场景</button>
+            </div>
+            <div id="sceneList" class="scene-list"></div>
+          </aside>
+
+          <section class="card scene-editor-panel">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="sceneEditorTitle">选择或新建一个场景</div>
+                <div class="muted" id="sceneEditorMeta">场景文字卡编辑器</div>
+              </div>
+              <div class="card-actions">
+                <button class="btn" id="btnSaveScene">保存</button>
+                <button class="btn primary" id="btnGeneratePacket">生成分镜包 →</button>
+              </div>
+            </div>
+
+            <form id="sceneForm" class="form-grid scene-form" autocomplete="off">
+              <label class="field"><span>场号</span><input id="sceneId" type="text" placeholder="EP01-S01" /></label>
+              <label class="field"><span>场景名称</span><input id="sceneTitle" type="text" placeholder="婚房·洞房夜" /></label>
+              <label class="field"><span>地点</span><input id="sceneLocation" type="text" /></label>
+              <label class="field"><span>时间 / 天气</span><input id="sceneTime" type="text" /></label>
+              <label class="field"><span>状态</span>
+                <select id="sceneStatus">
+                  <option value="draft">草稿</option>
+                  <option value="ready">定稿（可出分镜包）</option>
+                </select>
+              </label>
+              <label class="field"><span>情绪值（1–10）</span><input id="sceneEmotion" type="number" min="1" max="10" /></label>
+              <label class="field span-2"><span>出场人物</span><input id="sceneCast" type="text" placeholder="C001 林燕儿；C002 周明武；……" /></label>
+              <label class="field span-2"><span>关键道具</span><input id="sceneProps" type="text" placeholder="P001 公鸡；P002 手术刀；……" /></label>
+              <label class="field span-2"><span>戏剧目的</span><textarea class="editor short" id="scenePurpose" rows="2"></textarea></label>
+              <label class="field span-2"><span>本场节拍 / 剧情文字（用于拆镜）</span><textarea class="editor" id="sceneBeats" rows="5" placeholder="按节拍或剧本段落写……"></textarea></label>
+              <label class="field span-2"><span>空间结构</span><textarea class="editor short" id="sceneSpace" rows="2" placeholder="门在左、床在右、桌在中、窗在后墙……"></textarea></label>
+              <label class="field span-2"><span>门窗 / 家具</span><input id="sceneFurniture" type="text" placeholder="木门左；门闩从外落锁；床右；桌中；窗后墙……" /></label>
+              <label class="field"><span>主光方向</span><input id="sceneLight" type="text" placeholder="红烛左前暖光；窗外冷月辅光" /></label>
+              <label class="field"><span>色温 / 色彩</span><input id="sceneColor" type="text" /></label>
+              <label class="field"><span>材质 / 地面</span><input id="sceneMaterial" type="text" /></label>
+              <label class="field"><span>可站人区域</span><input id="sceneStandArea" type="text" /></label>
+              <label class="field span-2"><span>声音环境</span><input id="sceneSound" type="text" placeholder="远处锣鼓、落锁声、门外哄笑、烛火轻响……" /></label>
+            </form>
+
+            <div class="card-actions left">
+              <button class="btn" id="btnSceneCardMD">生成场景卡 Markdown</button>
+              <button class="btn" id="btnCopySceneCard">复制场景卡</button>
+              <button class="btn ghost" id="btnDeleteScene">删除此场景</button>
+            </div>
+            <pre class="code-preview" id="sceneCardPreview">选择场景后，可生成场景卡 Markdown。</pre>
+          </section>
+        </div>
+        <div class="card next-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">场景文字卡定稿完成？</div>
+              <div class="muted">至少一场（或整体）定稿后，自动进入“场景分镜包”。</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary" id="btnScenesNext" type="button">确认场景文字卡，下一步 → 场景分镜包</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 03 PACKET ==================== -->
+      <section class="view" id="view-packet">
+        <div class="view-head">
+          <div class="kicker">STEP 3 · 场景分镜包</div>
+          <h2>一张场景文字卡，直接展开 8 件套</h2>
+          <p>生成针对当前场景的 AI 指令，复制给模型；再把输出贴回下面 8 个文件。没有先出场景空镜图也能做。</p>
+        </div>
+
+        <div class="card packet-toolbar">
+          <div class="packet-select-wrap">
+            <span class="muted">当前场景</span>
+            <select id="packetSceneSelect"></select>
+          </div>
+          <div class="card-actions">
+            <button class="btn primary" id="btnPacketPrompt">生成分镜包 AI 指令</button>
+            <button class="btn" id="btnCopyPacketPrompt">复制指令</button>
+            <button class="btn" id="btnFillPacketTemplate">填入 8 件套模板</button>
+            <button class="btn" id="btnDownloadPacket">下载本场景包</button>
+          </div>
+        </div>
+
+        <details class="card prompt-details">
+          <summary>查看 / 复制：场景分镜包 AI 指令</summary>
+          <pre class="code-preview" id="packetPromptPreview">点击“生成分镜包 AI 指令”。</pre>
+        </details>
+
+        <div class="packet-layout">
+          <aside class="card packet-tabs-panel">
+            <div class="card-title">8 件套文件</div>
+            <div id="packetTabs" class="packet-tabs"></div>
+            <div class="packet-legend">
+              <span><i class="dot ready"></i>已填</span>
+              <span><i class="dot draft"></i>空 / 模板</span>
+            </div>
+          </aside>
+
+          <section class="card packet-editor-panel">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="packetFileTitle">00_scene_analysis.md</div>
+                <div class="muted" id="packetFileHint">当前场景分镜包文件</div>
+              </div>
+              <div class="card-actions">
+                <button class="btn" id="btnCopyPacketFile">复制当前文件</button>
+                <button class="btn" id="btnDownloadPacketFile">下载当前文件</button>
+              </div>
+            </div>
+            <textarea class="editor packet-editor" id="packetEditor" placeholder="在这里粘贴或编辑当前分镜包文件的内容……"></textarea>
+          </section>
+        </div>
+        <div class="card next-card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">分镜包确认完成？</div>
+              <div class="muted">确认后自动进入“终检导出”。</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary" id="btnPacketNext" type="button">确认分镜包，下一步 → 终检导出</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 04 EXPORT ==================== -->
+      <section class="view" id="view-export">
+        <div class="view-head">
+          <div class="kicker">STEP 4 · 终检与导出</div>
+          <h2>把整个项目带走</h2>
+          <p>导出完整 Markdown 或 JSON。JSON 可在另一台设备/浏览器导入继续使用。</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">导出与备份</div>
+            <div class="card-actions">
+              <button class="btn primary" id="btnExportMarkdown">导出完整 Markdown</button>
+              <button class="btn" id="btnCopyMarkdown">复制完整 Markdown</button>
+              <button class="btn" id="btnExportJson">导出项目 JSON</button>
+              <button class="btn" id="btnImportJson">导入项目 JSON</button>
+            </div>
+          </div>
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+          <div class="card-actions left">
+            <button class="btn ghost" id="btnLoadSample">重新载入《狂妃》示例项目</button>
+            <button class="btn ghost danger" id="btnResetAll">清空当前项目</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">完整 Markdown 预览</div></div>
+          <pre class="code-preview" id="exportPreview">点击“导出完整 Markdown”生成预览。</pre>
+        </div>
+
+        <div class="card usage-card">
+          <div class="card-title">使用说明</div>
+          <ol>
+            <li><b>上传</b>：上传 DOCX / TXT / MD，自动识别书名与章节数。</li>
+            <li><b>STEP 0</b>：两步模型向导 —— 选图片层 → 自动跳到视频层 → 选任务路线（J→T 或 T）→ 确认；填写项目参数后“确认立项”，自动进入下一步。</li>
+            <li><b>即梦上游（路线 J→T）</b>：按真实技能工作流 S0 → G1 → G2 → G3 → G4 → G5 15s/30s 门 → G5B → G6。每步可“本地生成草稿 / AI 生成 / 校验本阶段”，校验通过后“确认完成”自动进入下一步；G6 完成后自动跳到 TapNow 导演分析。</li>
+            <li><b>导演分析</b>：粘贴剧本片段，生成分析指令；把 AI 输出贴回“导演分析正文”，确认后进入场景文字卡。</li>
+            <li><b>场景文字卡</b>：为每一场填卡并标“定稿”，确认后进入场景分镜包。</li>
+            <li><b>场景分镜包</b>：生成 8 件套 AI 指令，复制给模型，把 8 个文件输出贴回对应页签，确认后进入终检导出。</li>
+            <li><b>终检导出</b>：导出完整 Markdown / JSON，交 TapNow 画布执行。</li>
+          </ol>
+          <p class="fineprint">数据只保存在当前浏览器 localStorage；换设备请用 JSON 导出/导入。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="jimeng-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

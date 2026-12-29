@@ -1,0 +1,16 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.blockmap
+.npm-cache/
+.chrome*/
+
+# 大文件安装包：只在 GitHub Releases 上传，不进仓库
+release_assets/
+
+# 系统与缓存
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.log
